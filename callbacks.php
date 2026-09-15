@@ -62,7 +62,7 @@ telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " na
 
 //-----------------------------------------------------------------------------
 $cfg     = loadTelegramConfig();
-$payload = json_decode($data, true);
+$payload = $_rawPayload;
 if (!is_array($payload)) {
     exit(0);
 }

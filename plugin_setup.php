@@ -27,7 +27,6 @@ function saveTelegramSettings($settingsFile, $data) {
 //-----------------------------------------------------------------------------
 // Handle POST - Save Settings
 $saveMessage = '';
-$saveError   = '';
 $activeTab   = 'bot';
 
 if (isset($_POST['action']) && $_POST['action'] === 'save') {
@@ -65,11 +64,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     saveTelegramSettings($settingsFile, $s);
     $saveMessage = $tabLabels[$activeTab] . ' settings saved successfully.';
     telegramLog('Settings saved via UI (' . $tabLabels[$activeTab] . ')');
-
-    // Ensure scripts stay executable after any plugin update
-    exec("chmod +x " . escapeshellarg($pluginPath . "callbacks.php") . " 2>&1");
-    exec("chmod +x " . escapeshellarg($pluginPath . "scripts/postStart.sh") . " 2>&1");
-    exec("chmod +x " . escapeshellarg($pluginPath . "scripts/preStop.sh") . " 2>&1");
 }
 
 // Note: the inline "Send Test" on the Bot Setup tab uses the fetch API
@@ -502,10 +496,6 @@ if (file_exists($_tgInfoFile)) {
 
 <?php if ($saveMessage): ?>
 <div class="tg-alert tg-alert-success"><?= esc($saveMessage) ?></div>
-<script>TelegramShowTab('<?= esc($activeTab) ?>');</script>
-<?php endif; ?>
-<?php if ($saveError): ?>
-<div class="tg-alert tg-alert-error"><?= esc($saveError) ?></div>
 <?php endif; ?>
 
 <div id="tg-disabled-banner" class="tg-disabled-banner" style="<?= $cfg['notifications_enabled'] === '1' ? 'display:none;' : '' ?>">
@@ -819,6 +809,6 @@ if (file_exists($_tgInfoFile)) {
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    TelegramShowTab('bot');
+    TelegramShowTab('<?= esc($activeTab) ?>');
 });
 </script>
