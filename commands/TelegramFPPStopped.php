@@ -20,3 +20,4 @@ if ($cfg['notify_fpp_stop'] !== '1') {
 
 $message = telegramApplyVars($cfg['msg_fpp_stop']);
 telegramSend($cfg, $message, 'fpp_stop');
+exit(0);

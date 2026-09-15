@@ -226,7 +226,7 @@ function telegramSendMessage($cfg, $message, $source = 'api') {
         return array('status' => 'error', 'message' => 'Bot token or chat ID not configured');
     }
 
-    $url  = 'https://api.telegram.org/bot' . urlencode($cfg['bot_token']) . '/sendMessage';
+    $url  = 'https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage';
     $post = array(
         'chat_id' => $cfg['chat_id'],
         'text'    => $message,
