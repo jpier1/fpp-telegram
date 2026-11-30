@@ -27,9 +27,8 @@ $data = '';
 
 for ($i = 1; $i < $argc; $i++) {
     if ($argv[$i] === '--list') {
-        // Tell FPP which event types we handle
-        echo "playlist\n";
-        echo "media\n";
+        // FPP parses this as a comma-separated list (not newline-separated)
+        echo "playlist,media";
         exit(0);
     }
     if ($argv[$i] === '--type' && isset($argv[$i + 1])) {
