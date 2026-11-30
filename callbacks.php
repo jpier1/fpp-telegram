@@ -57,10 +57,19 @@ if (is_array($_rawPayload)) {
         ? ($_rawPayload['Playlist'] ?? $_rawPayload['playlist'] ?? $_rawPayload['name'] ?? '')
         : basename($_rawPayload['Sequence'] ?? $_rawPayload['Filename'] ?? $_rawPayload['filename'] ?? '');
 }
-telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " name={$_name}" : ''));
+// Suppress high-frequency informational callbacks we never act on (fires every sequence transition)
+$_highFreq = ($type === 'playlist' && in_array($_action, ['playing', 'query_next']));
+if (!$_highFreq) {
+    telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " name={$_name}" : ''));
+}
 
 //-----------------------------------------------------------------------------
 $cfg     = loadTelegramConfig();
+
+if ($cfg['debug_logging'] === '1') {
+    telegramLog("Callback payload: " . $data);
+}
+
 $payload = $_rawPayload;
 if (!is_array($payload)) {
     exit(0);
@@ -104,10 +113,6 @@ if ($type === 'media') {
         telegramSend($cfg, $msg, 'sequence_start', true);
     }
 
-    if ($action === 'stop' && $cfg['notify_sequence_end'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_sequence_end'], ['sequence' => $sequence]);
-        telegramSend($cfg, $msg, 'sequence_end', true);
-    }
 }
 
 exit(0);

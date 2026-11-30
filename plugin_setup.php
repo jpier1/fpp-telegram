@@ -37,13 +37,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
         'notify_playlist_start'  => isset($_POST['notify_playlist_start'])  ? '1' : '0',
         'notify_playlist_end'    => isset($_POST['notify_playlist_end'])    ? '1' : '0',
         'notify_sequence_start'  => isset($_POST['notify_sequence_start'])  ? '1' : '0',
-        'notify_sequence_end'    => isset($_POST['notify_sequence_end'])    ? '1' : '0',
         'notify_fpp_start'       => isset($_POST['notify_fpp_start'])       ? '1' : '0',
         'notify_fpp_stop'        => isset($_POST['notify_fpp_stop'])        ? '1' : '0',
         'msg_playlist_start'     => trim($_POST['msg_playlist_start'] ?? ''),
         'msg_playlist_end'       => trim($_POST['msg_playlist_end'] ?? ''),
         'msg_sequence_start'     => trim($_POST['msg_sequence_start'] ?? ''),
-        'msg_sequence_end'       => trim($_POST['msg_sequence_end'] ?? ''),
         'msg_fpp_start'          => trim($_POST['msg_fpp_start'] ?? ''),
         'msg_fpp_stop'           => trim($_POST['msg_fpp_stop'] ?? ''),
         'msg_notifications_enabled'  => trim($_POST['msg_notifications_enabled']  ?? ''),
@@ -52,6 +50,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
         'notifications_enabled'  => $existing['notifications_enabled'],
         'proxy_url'              => trim($_POST['proxy_url'] ?? ''),
         'disable_web_preview'    => isset($_POST['disable_web_preview'])    ? '1' : '0',
+        'debug_logging'          => isset($_POST['debug_logging'])          ? '1' : '0',
     );
     $activeTab = in_array($_POST['active_tab'] ?? '', ['bot','events','messages','advanced'])
         ? $_POST['active_tab'] : 'bot';
@@ -243,7 +242,6 @@ function TelegramResetMessages() {
         'msg_playlist_start':         '▶️ FPP: Playlist "%PLAYLIST%" started.',
         'msg_playlist_end':           '🏁 FPP: Playlist "%PLAYLIST%" ended.',
         'msg_sequence_start':         '🎶 FPP: Sequence "%SEQUENCE%" started.',
-        'msg_sequence_end':           '✖️ FPP: Sequence "%SEQUENCE%" stopped.',
         'msg_fpp_start':              '✅ FPP: Falcon Player started.',
         'msg_fpp_stop':               '🛑 FPP: Falcon Player stopped.',
         'msg_notifications_enabled':  '🚀 FPP Telegram notifications have been ENABLED.',
@@ -526,15 +524,14 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_playlist_start'] === '1'): ?><input type="hidden" name="notify_playlist_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_playlist_end']   === '1'): ?><input type="hidden" name="notify_playlist_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_sequence_start'] === '1'): ?><input type="hidden" name="notify_sequence_start" value="1"><?php endif; ?>
-    <?php if ($cfg['notify_sequence_end']   === '1'): ?><input type="hidden" name="notify_sequence_end"   value="1"><?php endif; ?>
     <?php if ($cfg['disable_web_preview']   === '1'): ?><input type="hidden" name="disable_web_preview"   value="1"><?php endif; ?>
+    <?php if ($cfg['debug_logging']         === '1'): ?><input type="hidden" name="debug_logging"         value="1"><?php endif; ?>
     <input type="hidden" name="proxy_url"          value="<?= esc($cfg['proxy_url']) ?>">
     <input type="hidden" name="msg_fpp_start"      value="<?= esc($cfg['msg_fpp_start']) ?>">
     <input type="hidden" name="msg_fpp_stop"       value="<?= esc($cfg['msg_fpp_stop']) ?>">
     <input type="hidden" name="msg_playlist_start" value="<?= esc($cfg['msg_playlist_start']) ?>">
     <input type="hidden" name="msg_playlist_end"   value="<?= esc($cfg['msg_playlist_end']) ?>">
     <input type="hidden" name="msg_sequence_start" value="<?= esc($cfg['msg_sequence_start']) ?>">
-    <input type="hidden" name="msg_sequence_end"            value="<?= esc($cfg['msg_sequence_end']) ?>">
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
     <input type="hidden" name="msg_notifications_disabled" value="<?= esc($cfg['msg_notifications_disabled']) ?>">
     <input type="hidden" name="notifications_enabled"      value="<?= esc($cfg['notifications_enabled']) ?>">
@@ -612,12 +609,12 @@ if (file_exists($_tgInfoFile)) {
     <input type="hidden" name="msg_playlist_start" value="<?= esc($cfg['msg_playlist_start']) ?>">
     <input type="hidden" name="msg_playlist_end"   value="<?= esc($cfg['msg_playlist_end']) ?>">
     <input type="hidden" name="msg_sequence_start" value="<?= esc($cfg['msg_sequence_start']) ?>">
-    <input type="hidden" name="msg_sequence_end"   value="<?= esc($cfg['msg_sequence_end']) ?>">
     <input type="hidden" name="msg_fpp_start"      value="<?= esc($cfg['msg_fpp_start']) ?>">
     <input type="hidden" name="msg_fpp_stop"       value="<?= esc($cfg['msg_fpp_stop']) ?>">
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
     <input type="hidden" name="msg_notifications_disabled" value="<?= esc($cfg['msg_notifications_disabled']) ?>">
     <input type="hidden" name="notifications_enabled"      value="<?= esc($cfg['notifications_enabled']) ?>">
+    <?php if ($cfg['debug_logging'] === '1'): ?><input type="hidden" name="debug_logging" value="1"><?php endif; ?>
 
     <!-- Master notifications toggle -->
     <div class="tg-notify-toggle-block">
@@ -668,11 +665,6 @@ if (file_exists($_tgInfoFile)) {
             <td><input type="checkbox" name="notify_sequence_start" <?= chk($cfg['notify_sequence_start']) ?>></td>
             <td>When a sequence or media file begins playing</td>
         </tr>
-        <tr>
-            <td>Sequence / Media Ended</td>
-            <td><input type="checkbox" name="notify_sequence_end" <?= chk($cfg['notify_sequence_end']) ?>></td>
-            <td>When a sequence or media file finishes playing</td>
-        </tr>
     </table>
 
     <p style="font-size:12px;color:#6e7681;margin-top:12px;">
@@ -697,9 +689,9 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_playlist_start'] === '1'): ?><input type="hidden" name="notify_playlist_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_playlist_end']   === '1'): ?><input type="hidden" name="notify_playlist_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_sequence_start'] === '1'): ?><input type="hidden" name="notify_sequence_start" value="1"><?php endif; ?>
-    <?php if ($cfg['notify_sequence_end']   === '1'): ?><input type="hidden" name="notify_sequence_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_start']      === '1'): ?><input type="hidden" name="notify_fpp_start"      value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_stop']       === '1'): ?><input type="hidden" name="notify_fpp_stop"       value="1"><?php endif; ?>
+    <?php if ($cfg['debug_logging']         === '1'): ?><input type="hidden" name="debug_logging"         value="1"><?php endif; ?>
     <input type="hidden" name="notifications_enabled" value="<?= esc($cfg['notifications_enabled']) ?>">
 
     <div class="tg-section-head">Message Templates</div>
@@ -743,7 +735,6 @@ if (file_exists($_tgInfoFile)) {
     <?php $tgTemplateRow('msg_playlist_start', 'Playlist Started',          $cfg['msg_playlist_start'],          '{"playlist":"Playlist_Title"}') ?>
     <?php $tgTemplateRow('msg_playlist_end',   'Playlist Ended',            $cfg['msg_playlist_end'],            '{"playlist":"Playlist_Title"}') ?>
     <?php $tgTemplateRow('msg_sequence_start', 'Sequence Started',          $cfg['msg_sequence_start'],          '{"sequence":"Test_Sequence_Notification.fseq"}') ?>
-    <?php $tgTemplateRow('msg_sequence_end',   'Sequence Ended',            $cfg['msg_sequence_end'],            '{"sequence":"Test_Sequence_Notification.fseq"}') ?>
     <?php $tgTemplateRow('msg_notifications_enabled',  'Notifications Enabled',  $cfg['msg_notifications_enabled'],  '{}') ?>
     <?php $tgTemplateRow('msg_notifications_disabled', 'Notifications Disabled', $cfg['msg_notifications_disabled'], '{}') ?>
 
@@ -764,13 +755,11 @@ if (file_exists($_tgInfoFile)) {
     <input type="hidden" name="msg_playlist_start"     value="<?= esc($cfg['msg_playlist_start']) ?>">
     <input type="hidden" name="msg_playlist_end"       value="<?= esc($cfg['msg_playlist_end']) ?>">
     <input type="hidden" name="msg_sequence_start"     value="<?= esc($cfg['msg_sequence_start']) ?>">
-    <input type="hidden" name="msg_sequence_end"       value="<?= esc($cfg['msg_sequence_end']) ?>">
     <input type="hidden" name="msg_fpp_start"          value="<?= esc($cfg['msg_fpp_start']) ?>">
     <input type="hidden" name="msg_fpp_stop"           value="<?= esc($cfg['msg_fpp_stop']) ?>">
     <?php if ($cfg['notify_playlist_start'] === '1'): ?><input type="hidden" name="notify_playlist_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_playlist_end']   === '1'): ?><input type="hidden" name="notify_playlist_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_sequence_start'] === '1'): ?><input type="hidden" name="notify_sequence_start" value="1"><?php endif; ?>
-    <?php if ($cfg['notify_sequence_end']   === '1'): ?><input type="hidden" name="notify_sequence_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_start']      === '1'): ?><input type="hidden" name="notify_fpp_start"      value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_stop']       === '1'): ?><input type="hidden" name="notify_fpp_stop"       value="1"><?php endif; ?>
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
@@ -782,6 +771,14 @@ if (file_exists($_tgInfoFile)) {
         <label style="display:flex;align-items:center;gap:8px;font-weight:normal;width:auto;">
             <input type="checkbox" name="disable_web_preview" <?= chk($cfg['disable_web_preview']) ?> style="width:16px;height:16px;accent-color:#229ED9;">
             Disable web page previews in messages
+        </label>
+    </div>
+
+    <div class="tg-field-row">
+        <label>Debug Logging:</label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:normal;width:auto;">
+            <input type="checkbox" name="debug_logging" <?= chk($cfg['debug_logging'] ?? '0') ?> style="width:16px;height:16px;accent-color:#229ED9;">
+            Log raw callback payloads (enable when troubleshooting notifications)
         </label>
     </div>
 
