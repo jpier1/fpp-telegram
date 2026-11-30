@@ -54,8 +54,8 @@ $_rawPayload = json_decode($data, true);
 if (is_array($_rawPayload)) {
     $_action = strtolower($_rawPayload['Action'] ?? $_rawPayload['action'] ?? '');
     $_name   = $type === 'playlist'
-        ? ($_rawPayload['Playlist'] ?? $_rawPayload['playlist'] ?? '')
-        : basename($_rawPayload['Filename'] ?? $_rawPayload['filename'] ?? $_rawPayload['Sequence'] ?? '');
+        ? ($_rawPayload['Playlist'] ?? $_rawPayload['playlist'] ?? $_rawPayload['name'] ?? '')
+        : basename($_rawPayload['Sequence'] ?? $_rawPayload['Filename'] ?? $_rawPayload['filename'] ?? '');
 }
 telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " name={$_name}" : ''));
 
@@ -77,7 +77,7 @@ if ($cfg['notifications_enabled'] !== '1') {
 // FPP passes: Action (start|stop|playing|query_next), Playlist name, etc.
 if ($type === 'playlist') {
     $action   = strtolower($payload['Action']   ?? $payload['action']   ?? '');
-    $playlist = $payload['Playlist'] ?? $payload['playlist'] ?? 'Unknown';
+    $playlist = $payload['Playlist'] ?? $payload['playlist'] ?? $payload['name'] ?? 'Unknown';
 
     if ($action === 'start' && $cfg['notify_playlist_start'] === '1') {
         $msg = telegramApplyVars($cfg['msg_playlist_start'], ['playlist' => $playlist]);
@@ -95,9 +95,11 @@ if ($type === 'playlist') {
 // FPP passes: Action (start|stop), Filename, etc.
 if ($type === 'media') {
     $action   = strtolower($payload['Action']   ?? $payload['action']   ?? '');
-    $sequence = basename($payload['Filename'] ?? $payload['filename'] ?? $payload['Sequence'] ?? 'Unknown');
+    $sequence = basename($payload['Sequence'] ?? $payload['Filename'] ?? $payload['filename'] ?? 'Unknown');
 
-    if ($action === 'start' && $cfg['notify_sequence_start'] === '1') {
+    // FPP 9.x fires the media callback on sequence start with no Action field.
+    // Also handle an explicit 'start' action for older FPP versions.
+    if (($action === '' || $action === 'start') && $cfg['notify_sequence_start'] === '1') {
         $msg = telegramApplyVars($cfg['msg_sequence_start'], ['sequence' => $sequence]);
         telegramSend($cfg, $msg, 'sequence_start', true);
     }
