@@ -57,10 +57,19 @@ if (is_array($_rawPayload)) {
         ? ($_rawPayload['Playlist'] ?? $_rawPayload['playlist'] ?? $_rawPayload['name'] ?? '')
         : basename($_rawPayload['Sequence'] ?? $_rawPayload['Filename'] ?? $_rawPayload['filename'] ?? '');
 }
-telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " name={$_name}" : ''));
+// Suppress high-frequency informational callbacks we never act on (fires every sequence transition)
+$_highFreq = ($type === 'playlist' && in_array($_action, ['playing', 'query_next']));
+if (!$_highFreq) {
+    telegramLog("Callback received: type={$type} action={$_action}" . ($_name ? " name={$_name}" : ''));
+}
 
 //-----------------------------------------------------------------------------
 $cfg     = loadTelegramConfig();
+
+if ($cfg['debug_logging'] === '1') {
+    telegramLog("Callback payload: " . $data);
+}
+
 $payload = $_rawPayload;
 if (!is_array($payload)) {
     exit(0);
@@ -77,16 +86,30 @@ if ($cfg['notifications_enabled'] !== '1') {
 // FPP passes: Action (start|stop|playing|query_next), Playlist name, etc.
 if ($type === 'playlist') {
     $action   = strtolower($payload['Action']   ?? $payload['action']   ?? '');
-    $playlist = $payload['Playlist'] ?? $payload['playlist'] ?? $payload['name'] ?? 'Unknown';
+    $playlist = $payload['Playlist'] ?? $payload['playlist'] ?? $payload['name'] ?? '';
 
-    if ($action === 'start' && $cfg['notify_playlist_start'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_playlist_start'], ['playlist' => $playlist]);
-        telegramSend($cfg, $msg, 'playlist_start', true);
+    // FPP clears the playlist name in the stop payload, so we persist it from start.
+    $_nameFile = '/tmp/fpp-telegram-playlist-name';
+
+    if ($action === 'start') {
+        if ($playlist !== '') {
+            @file_put_contents($_nameFile, $playlist);
+        }
+        if ($cfg['notify_playlist_start'] === '1') {
+            $msg = telegramApplyVars($cfg['msg_playlist_start'], ['playlist' => $playlist]);
+            telegramSend($cfg, $msg, 'playlist_start', true);
+        }
     }
 
-    if (($action === 'stop' || $action === 'stopping') && $cfg['notify_playlist_end'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_playlist_end'], ['playlist' => $playlist]);
-        telegramSend($cfg, $msg, 'playlist_end', true);
+    if ($action === 'stop' || $action === 'stopping') {
+        if ($playlist === '') {
+            $playlist = @file_get_contents($_nameFile) ?: 'Unknown';
+        }
+        @unlink($_nameFile);
+        if ($cfg['notify_playlist_end'] === '1') {
+            $msg = telegramApplyVars($cfg['msg_playlist_end'], ['playlist' => $playlist]);
+            telegramSend($cfg, $msg, 'playlist_end', true);
+        }
     }
 }
 
@@ -104,10 +127,6 @@ if ($type === 'media') {
         telegramSend($cfg, $msg, 'sequence_start', true);
     }
 
-    if ($action === 'stop' && $cfg['notify_sequence_end'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_sequence_end'], ['sequence' => $sequence]);
-        telegramSend($cfg, $msg, 'sequence_end', true);
-    }
 }
 
 exit(0);

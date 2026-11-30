@@ -63,16 +63,15 @@ function loadTelegramConfig() {
         'notify_playlist_start'  => '0',
         'notify_playlist_end'    => '0',
         'notify_sequence_start'  => '0',
-        'notify_sequence_end'    => '0',
         'notify_fpp_start'       => '0',
         'notify_fpp_stop'        => '0',
         'msg_playlist_start'     => '▶️ FPP: Playlist "%PLAYLIST%" started.',
         'msg_playlist_end'       => '🏁 FPP: Playlist "%PLAYLIST%" ended.',
         'msg_sequence_start'     => '🎶 FPP: Sequence "%SEQUENCE%" started.',
-        'msg_sequence_end'       => '✖️ FPP: Sequence "%SEQUENCE%" stopped.',
         'msg_fpp_start'          => '✅ FPP: Falcon Player started.',
         'msg_fpp_stop'           => '🛑 FPP: Falcon Player stopped.',
         'notifications_enabled'  => '1',
+        'debug_logging'          => '0',
         'proxy_url'              => '',
         'disable_web_preview'    => '1',
         'msg_notifications_enabled'  => '🚀 FPP Telegram notifications have been ENABLED.',
@@ -86,7 +85,7 @@ function loadTelegramConfig() {
             // so command scripts never dispatch a blank Telegram message.
             foreach (['msg_fpp_start','msg_fpp_stop',
                       'msg_playlist_start','msg_playlist_end',
-                      'msg_sequence_start','msg_sequence_end',
+                      'msg_sequence_start',
                       'msg_notifications_enabled','msg_notifications_disabled'] as $key) {
                 if (isset($merged[$key]) && trim($merged[$key]) === '') {
                     $merged[$key] = $defaults[$key];
