@@ -42,7 +42,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
         'notify_lead_in'         => isset($_POST['notify_lead_in'])         ? '1' : '0',
         'notify_lead_out'        => isset($_POST['notify_lead_out'])        ? '1' : '0',
         'notify_rf_request'      => isset($_POST['notify_rf_request'])      ? '1' : '0',
-        'rf_psa_patterns'        => trim($_POST['rf_psa_patterns'] ?? ''),
         'msg_playlist_start'     => trim($_POST['msg_playlist_start'] ?? ''),
         'msg_playlist_end'       => trim($_POST['msg_playlist_end'] ?? ''),
         'msg_sequence_start'     => trim($_POST['msg_sequence_start'] ?? ''),
@@ -546,7 +545,6 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_lead_in']        === '1'): ?><input type="hidden" name="notify_lead_in"        value="1"><?php endif; ?>
     <?php if ($cfg['notify_lead_out']       === '1'): ?><input type="hidden" name="notify_lead_out"       value="1"><?php endif; ?>
     <?php if ($cfg['notify_rf_request']     === '1'): ?><input type="hidden" name="notify_rf_request"     value="1"><?php endif; ?>
-    <input type="hidden" name="rf_psa_patterns" value="<?= esc($cfg['rf_psa_patterns']) ?>">
     <?php if ($cfg['disable_web_preview']   === '1'): ?><input type="hidden" name="disable_web_preview"   value="1"><?php endif; ?>
     <?php if ($cfg['debug_logging']         === '1'): ?><input type="hidden" name="debug_logging"         value="1"><?php endif; ?>
     <input type="hidden" name="proxy_url"          value="<?= esc($cfg['proxy_url']) ?>">
@@ -713,12 +711,6 @@ if (file_exists($_tgInfoFile)) {
             <td><input type="checkbox" name="notify_rf_request" <?= chk($cfg['notify_rf_request']) ?>></td>
             <td>When a viewer-requested song begins playing (detected via Remote Falcon log)</td>
         </tr>
-        <tr>
-            <td colspan="3" style="padding:4px 0 6px 12px; font-size:0.85em; color:var(--tg-muted, #888);">
-                PSA Filter — suppress notifications for sequences whose name contains these words (comma-separated, e.g. <em>Bumper, PSA</em>):<br>
-                <input type="text" name="rf_psa_patterns" value="<?= esc($cfg['rf_psa_patterns']) ?>" style="margin-top:4px; width:280px;" placeholder="Bumper, PSA">
-            </td>
-        </tr>
         <?php endif; ?>
     </table>
 
@@ -749,7 +741,6 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_lead_in']        === '1'): ?><input type="hidden" name="notify_lead_in"        value="1"><?php endif; ?>
     <?php if ($cfg['notify_lead_out']       === '1'): ?><input type="hidden" name="notify_lead_out"       value="1"><?php endif; ?>
     <?php if ($cfg['notify_rf_request']     === '1'): ?><input type="hidden" name="notify_rf_request"     value="1"><?php endif; ?>
-    <input type="hidden" name="rf_psa_patterns" value="<?= esc($cfg['rf_psa_patterns']) ?>">
     <?php if ($cfg['debug_logging']         === '1'): ?><input type="hidden" name="debug_logging"         value="1"><?php endif; ?>
     <input type="hidden" name="notifications_enabled" value="<?= esc($cfg['notifications_enabled']) ?>">
 
@@ -838,7 +829,6 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_lead_in']        === '1'): ?><input type="hidden" name="notify_lead_in"        value="1"><?php endif; ?>
     <?php if ($cfg['notify_lead_out']       === '1'): ?><input type="hidden" name="notify_lead_out"       value="1"><?php endif; ?>
     <?php if ($cfg['notify_rf_request']     === '1'): ?><input type="hidden" name="notify_rf_request"     value="1"><?php endif; ?>
-    <input type="hidden" name="rf_psa_patterns" value="<?= esc($cfg['rf_psa_patterns']) ?>">
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
     <input type="hidden" name="msg_notifications_disabled" value="<?= esc($cfg['msg_notifications_disabled']) ?>">
     <input type="hidden" name="notifications_enabled"      value="<?= esc($cfg['notifications_enabled']) ?>">

@@ -78,7 +78,6 @@ function loadTelegramConfig() {
         'notify_lead_in'         => '0',
         'notify_lead_out'        => '0',
         'notify_rf_request'      => '0',
-        'rf_psa_patterns'        => '',
         'msg_lead_in'            => "🎬 <b>Show Intro Starting</b>\n%PLAYLIST% started",
         'msg_lead_out'           => "🏁 <b>Show Wrapping Up</b>\n%PLAYLIST% ending",
         'msg_rf_request'         => "🕺 <b>New viewer request!</b>\n%TITLE% - %ARTIST%",
