@@ -4,6 +4,11 @@
  * Included by all TelegramXxx.php command scripts and plugin_setup.php.
  */
 
+// Use the system timezone so log timestamps and %DATETIME% match the
+// timezone the user has configured in FPP rather than PHP's UTC default.
+$_tgTz = @file_get_contents('/etc/timezone');
+if ($_tgTz) date_default_timezone_set(trim($_tgTz));
+
 //-----------------------------------------------------------------------------
 // Logging
 
