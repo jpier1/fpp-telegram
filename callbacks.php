@@ -91,10 +91,16 @@ if ($type === 'playlist') {
     // FPP clears the playlist name in the stop payload, so we persist it from start.
     $_nameFile = '/tmp/fpp-telegram-playlist-name';
 
+    // Flag files prevent lead-in/lead-out from firing more than once per playlist run.
+    $_leadInFlag  = '/tmp/fpp-telegram-leadin-sent';
+    $_leadOutFlag = '/tmp/fpp-telegram-leadout-sent';
+
     if ($action === 'start') {
         if ($playlist !== '') {
             @file_put_contents($_nameFile, $playlist);
         }
+        @unlink($_leadInFlag);
+        @unlink($_leadOutFlag);
         if ($cfg['notify_playlist_start'] === '1') {
             $msg = telegramApplyVars($cfg['msg_playlist_start'], ['playlist' => $playlist]);
             telegramSend($cfg, $msg, 'playlist_start', true);
@@ -111,16 +117,25 @@ if ($type === 'playlist') {
         $section = $payload['Section'] ?? $payload['section'] ?? '';
         $item    = (int)($payload['Item'] ?? $payload['item'] ?? -1);
 
-        // Lead-In fires on the first item of the LeadIn section only.
-        if ($section === 'LeadIn' && $item === 0 && $cfg['notify_lead_in'] === '1') {
-            $msg = telegramApplyVars($cfg['msg_lead_in'], ['playlist' => $playlist]);
-            telegramSend($cfg, $msg, 'lead_in', true);
+        // Lead-In fires once when the LeadIn section first becomes active.
+        // Item 0 is often an FPP command with no 'playing' callback, so we
+        // fire on the first 'playing' event in the section and use a flag
+        // file to prevent duplicate sends within the same playlist run.
+        if ($section === 'LeadIn' && $cfg['notify_lead_in'] === '1') {
+            if (!file_exists($_leadInFlag)) {
+                @touch($_leadInFlag);
+                $msg = telegramApplyVars($cfg['msg_lead_in'], ['playlist' => $playlist]);
+                telegramSend($cfg, $msg, 'lead_in', true);
+            }
         }
 
-        // Lead-Out fires on the first item of the LeadOut section only.
-        if ($section === 'LeadOut' && $item === 0 && $cfg['notify_lead_out'] === '1') {
-            $msg = telegramApplyVars($cfg['msg_lead_out'], ['playlist' => $playlist]);
-            telegramSend($cfg, $msg, 'lead_out', true);
+        // Lead-Out fires once when the LeadOut section first becomes active.
+        if ($section === 'LeadOut' && $cfg['notify_lead_out'] === '1') {
+            if (!file_exists($_leadOutFlag)) {
+                @touch($_leadOutFlag);
+                $msg = telegramApplyVars($cfg['msg_lead_out'], ['playlist' => $playlist]);
+                telegramSend($cfg, $msg, 'lead_out', true);
+            }
         }
     }
 
