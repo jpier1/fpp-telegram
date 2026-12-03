@@ -176,7 +176,8 @@ function rfGetViewerRequest($sequence) {
             continue;
         }
         // Extract timestamp
-        if (!preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]/', $line, $tm)) {
+        // RF log format: "2026-12-03 02:19:49 PM: ..."
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}:\d{2} [AP]M):/', $line, $tm)) {
             continue;
         }
         $lineTime = strtotime($tm[1]);
