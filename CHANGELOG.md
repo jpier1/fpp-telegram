@@ -6,6 +6,100 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- FPP 10 privacy disclosure (`privacy` block in `pluginInfo.json`) describing
+  what the plugin sends to Telegram and what it keeps on the FPP device
+- GitHub Actions CI: PHP and shell syntax checks, `pluginInfo.json`
+  validation, and a version-consistency check across `pluginInfo.json`,
+  the README badge and this changelog
+
+## [1.4.8] - 2026-11-30
+
+### Removed
+- **Sequence Ended notification.** FPP 9.x never fires a media stop event,
+  so this notification could never be sent. Its toggle, message template
+  and callback handler are gone.
+
+### Added
+- **Debug Logging** toggle on the Advanced tab (off by default). When on,
+  the raw FPP callback payload is written to the log, which helps diagnose
+  changes in FPP's callback format.
+
+### Fixed
+- **Playlist Ended showed an empty playlist name.** FPP clears the name in
+  the stop callback, so the plugin now remembers the name from the start
+  callback and uses it when the playlist ends.
+- Playlist `playing`/`query_next` callbacks, which fire on every sequence
+  change but are never acted on, no longer fill the log.
+
+## [1.4.7] - 2026-11-30
+
+### Fixed
+- **Playlist name showed "Unknown" on FPP 9.x.** FPP 9.x sends the name in
+  the `name` field rather than `Playlist`; the plugin now reads both.
+- **Sequence notifications never sent on FPP 9.x.** FPP 9.x sends no
+  `Action` on sequence start, so the start check never matched. The plugin
+  now treats an empty action as a start (older FPP versions still work).
+- Media callbacks now read `Sequence` first and fall back to `Filename`.
+
+## [1.4.6] - 2026-11-30
+
+### Fixed
+- **Playlist and sequence notifications never fired.** FPP reads the
+  callback `--list` answer as a comma-separated string, and the plugin
+  printed one type per line, so FPP never registered the callbacks. The
+  output is now `playlist,media`. Update the plugin and restart FPP.
+
+## [1.4.5] - 2026-09-15
+
+### Fixed
+- **Every Telegram call failed with "Unauthorized".** `urlencode()` turned
+  the colon in the bot token into `%3A`. The token is now used as-is.
+- **Saving settings now returns you to the tab you were on.** A second page
+  load handler always switched back to Bot Setup.
+- **Saving settings no longer breaks "Update Now".** The save handler ran
+  `chmod` on tracked files, leaving the git working tree dirty.
+
+### Changed
+- Callback payload is decoded once instead of twice; removed an unreachable
+  error block in the settings page; `TelegramFPPStopped.php` now exits
+  cleanly with `exit(0)`.
+
+## [1.4.4] - 2026-09-01
+
+### Changed
+- Saving settings shows a tab-specific confirmation (for example "Message
+  Templates settings saved successfully.") and returns to that tab.
+
+## [1.4.3] - 2026-09-01
+
+### Changed
+- Default message templates now include emojis (fresh installs).
+
+### Fixed
+- **Reset to Defaults** now resets all 8 message templates, including
+  Enable/Disable Notifications (it previously reset only 6).
+- Missing space in the default FPP Stopped template.
+
+## [1.4.2] - 2026-09-01
+
+### Fixed
+- **Plugin updates failed after install.** Execute bits are now stored in
+  git, so the install script no longer runs `chmod` (which dirtied the
+  working tree and broke `git pull`).
+- Install script falls back to a default `FPPDIR` when FPP doesn't set it.
+
+## [1.4.1] - 2026-09-01
+
+### Changed
+- README refreshed, with a note on reinstalling the plugin after an FPP
+  major version upgrade.
+
+## [1.4.0] - 2026-06-16
+
+First public release. Adds plugin versioning (`pluginVersion` in
+`pluginInfo.json`, this changelog, and a version badge in the UI).
+
 ## [1.3.1] - 2026-06-02
 
 ### Improved
@@ -186,7 +280,16 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Apache CSP policy update for `api.telegram.org` in `fpp_install.sh`
 - `.gitattributes` enforcing LF line endings for all shell scripts and PHP files
 
-[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.4.8...HEAD
+[1.4.8]: https://github.com/jpier1/fpp-telegram/compare/v1.4.7...v1.4.8
+[1.4.7]: https://github.com/jpier1/fpp-telegram/compare/v1.4.6...v1.4.7
+[1.4.6]: https://github.com/jpier1/fpp-telegram/compare/v1.4.5...v1.4.6
+[1.4.5]: https://github.com/jpier1/fpp-telegram/compare/v1.4.4...v1.4.5
+[1.4.4]: https://github.com/jpier1/fpp-telegram/compare/v1.4.3...v1.4.4
+[1.4.3]: https://github.com/jpier1/fpp-telegram/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/jpier1/fpp-telegram/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/jpier1/fpp-telegram/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/jpier1/fpp-telegram/releases/tag/v1.4.0
 [1.3.1]: https://github.com/jpier1/fpp-telegram/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/jpier1/fpp-telegram/compare/v1.2.9...v1.3.0
 [1.2.9]: https://github.com/jpier1/fpp-telegram/compare/v1.2.8...v1.2.9

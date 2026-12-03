@@ -1,0 +1,86 @@
+name: ci
+
+# FPP installs this plugin with `git pull` from master, so anything that
+# lands on master ships to users who click Update. These checks catch
+# mistakes that would break an install before that happens.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php-lint:
+    name: PHP syntax (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # FPP 6-9 ship PHP 7.4 through 8.2; FPP 10 ships a newer 8.x.
+        php: ['7.4', '8.2', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: php -l on every PHP file
+        run: |
+          status=0
+          while IFS= read -r f; do
+            php -l "$f" >/dev/null || { echo "::error file=$f::PHP syntax error"; php -l "$f"; status=1; }
+          done < <(git ls-files '*.php' '*.inc')
+          exit $status
+
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n on every .sh file
+        run: |
+          status=0
+          while IFS= read -r f; do
+            bash -n "$f" || { echo "::error file=$f::bash syntax error"; status=1; }
+          done < <(git ls-files '*.sh')
+          exit $status
+      - name: Shell scripts are executable in git
+        # FPP runs these directly after git pull; without +x in the index
+        # they fail with "Permission denied" on users' devices.
+        run: |
+          bad=$(git ls-files -s -- '*.sh' | awk '$1 != "100755" {print $4}')
+          if [ -n "$bad" ]; then
+            echo "::error::These scripts are not executable in git (fix with: git update-index --chmod=+x <file>):"
+            echo "$bad"
+            exit 1
+          fi
+      - name: No CRLF line endings
+        run: |
+          bad=$(git ls-files --eol | awk '$1 ~ /crlf/ {print $NF}')
+          if [ -n "$bad" ]; then
+            echo "::error::Files committed with CRLF line endings:"
+            echo "$bad"
+            exit 1
+          fi
+
+  metadata:
+    name: Plugin metadata and version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: JSON files parse
+        run: |
+          for f in $(git ls-files '*.json'); do
+            jq empty "$f" || { echo "::error file=$f::invalid JSON"; exit 1; }
+          done
+      - name: Version matches across pluginInfo.json, README and CHANGELOG
+        run: |
+          plugin=$(jq -r .pluginVersion pluginInfo.json)
+          badge=$(grep -oE 'badge/version-[0-9]+\.[0-9]+\.[0-9]+' README.md | head -1 | sed 's#badge/version-##')
+          changelog=$(grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | head -1 | tr -d '#[] ')
+          echo "pluginInfo.json: $plugin"
+          echo "README badge:    $badge"
+          echo "CHANGELOG top:   $changelog"
+          if [ "$plugin" != "$badge" ] || [ "$plugin" != "$changelog" ]; then
+            echo "::error::Version mismatch. Bump pluginInfo.json, the README badge and CHANGELOG.md together."
+            exit 1
+          fi
