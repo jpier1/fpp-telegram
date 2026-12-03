@@ -73,8 +73,8 @@ function loadTelegramConfig() {
         'msg_playlist_start'     => "▶️ <b>Playlist Started</b>\n%PLAYLIST% has started",
         'msg_playlist_end'       => "🏁 <b>Playlist Ended</b>\n%PLAYLIST% has ended",
         'msg_sequence_start'     => "🎶 <b>Sequence Started</b>\n%SEQUENCE% (%LENGTH%) now playing",
-        'msg_fpp_start'          => '✅ Falcon Player started',
-        'msg_fpp_stop'           => '🛑 Falcon Player stopped',
+        'msg_fpp_start'          => '✅ Falcon Player started at %DATETIME%',
+        'msg_fpp_stop'           => '🛑 Falcon Player stopped at %DATETIME%',
         'notify_lead_in'         => '0',
         'notify_lead_out'        => '0',
         'notify_rf_request'      => '0',
@@ -154,8 +154,8 @@ function telegramApplyVars($template, $vars = array()) {
     foreach ($vars as $key => $value) {
         $message = str_replace('%' . strtoupper($key) . '%', telegramEscapeValue((string)$value), $message);
     }
-    $message = str_replace('%HOSTNAME%', telegramEscapeValue(gethostname()),        $message);
-    $message = str_replace('%DATETIME%', telegramEscapeValue(date('Y-m-d H:i:s')), $message);
+    $message = str_replace('%HOSTNAME%', telegramEscapeValue(gethostname()),       $message);
+    $message = str_replace('%DATETIME%', telegramEscapeValue(date('M j, Y g:i A')), $message);
     return $message;
 }
 

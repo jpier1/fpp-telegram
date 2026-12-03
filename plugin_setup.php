@@ -175,9 +175,12 @@ function TelegramTestTemplate(fieldId, sampleVars) {
 
     var message = textarea.value;
     var now = new Date();
-    var pad = function(n) { return String(n).padStart(2, '0'); };
-    var dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' '
-                + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var hours = now.getHours();
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    var dateStr = months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear()
+                + ' ' + hours + ':' + String(now.getMinutes()).padStart(2, '0') + ' ' + ampm;
 
     message = message.replace(/%PLAYLIST%/g, sampleVars.playlist || 'Playlist_Title');
     message = message.replace(/%SEQUENCE%/g, sampleVars.sequence || 'Test_Sequence.fseq');
@@ -252,8 +255,8 @@ function TelegramResetMessages() {
         'msg_playlist_start':         "▶️ <b>Playlist Started</b>\n%PLAYLIST% has started",
         'msg_playlist_end':           "🏁 <b>Playlist Ended</b>\n%PLAYLIST% has ended",
         'msg_sequence_start':         "🎶 <b>Sequence Started</b>\n%SEQUENCE% (%LENGTH%) now playing",
-        'msg_fpp_start':              '✅ Falcon Player started',
-        'msg_fpp_stop':               '🛑 Falcon Player stopped',
+        'msg_fpp_start':              '✅ Falcon Player started at %DATETIME%',
+        'msg_fpp_stop':               '🛑 Falcon Player stopped at %DATETIME%',
         'msg_lead_in':                "🎬 <b>Show Intro Starting</b>\n%PLAYLIST% started",
         'msg_lead_out':               "🏁 <b>Show Wrapping Up</b>\n%PLAYLIST% ending",
         'msg_rf_request':             "🕺 <b>New viewer request!</b>\n%TITLE% - %ARTIST%",
@@ -664,7 +667,7 @@ if (file_exists($_tgInfoFile)) {
             <th style="width:70px;">Enable</th>
             <th>When it fires</th>
         </tr>
-        <tr class="tg-events-group-header"><td colspan="3">Player &amp; Playlist Events</td></tr>
+        <tr class="tg-events-group-header"><td colspan="3">Show Events</td></tr>
         <tr>
             <td>FPP Startup</td>
             <td><input type="checkbox" name="notify_fpp_start" <?= chk($cfg['notify_fpp_start']) ?>></td>
@@ -676,30 +679,30 @@ if (file_exists($_tgInfoFile)) {
             <td>Before the Falcon Player daemon stops (network still up)</td>
         </tr>
         <tr>
-            <td>Playlist Started</td>
-            <td><input type="checkbox" name="notify_playlist_start" <?= chk($cfg['notify_playlist_start']) ?>></td>
-            <td>When any playlist begins playing</td>
-        </tr>
-        <tr>
-            <td>Playlist Ended</td>
-            <td><input type="checkbox" name="notify_playlist_end" <?= chk($cfg['notify_playlist_end']) ?>></td>
-            <td>When a playlist finishes or is stopped</td>
-        </tr>
-        <tr>
             <td>Sequence / Media Started</td>
             <td><input type="checkbox" name="notify_sequence_start" <?= chk($cfg['notify_sequence_start']) ?>></td>
             <td>When a sequence or media file begins playing</td>
         </tr>
-        <tr class="tg-events-group-header"><td colspan="3">Playlist Section Events</td></tr>
+        <tr class="tg-events-group-header"><td colspan="3">Playlist Events</td></tr>
         <tr>
-            <td>Show Intro (Lead-In) Started</td>
+            <td>Playlist Intro</td>
             <td><input type="checkbox" name="notify_lead_in" <?= chk($cfg['notify_lead_in']) ?>></td>
-            <td>When the first item of the playlist's Lead-In section begins</td>
+            <td>When a playlist's Lead-In section begins</td>
         </tr>
         <tr>
-            <td>Show Wrap-Up (Lead-Out) Started</td>
+            <td>Playlist Wrap-Up</td>
             <td><input type="checkbox" name="notify_lead_out" <?= chk($cfg['notify_lead_out']) ?>></td>
-            <td>When the first item of the playlist's Lead-Out section begins</td>
+            <td>When a playlist's Lead-Out section begins</td>
+        </tr>
+        <tr>
+            <td>Playlist Started</td>
+            <td><input type="checkbox" name="notify_playlist_start" <?= chk($cfg['notify_playlist_start']) ?>></td>
+            <td>When any playlist begins playing — can create a lot of notifications when Remote Falcon is active.</td>
+        </tr>
+        <tr>
+            <td>Playlist Ended</td>
+            <td><input type="checkbox" name="notify_playlist_end" <?= chk($cfg['notify_playlist_end']) ?>></td>
+            <td>When a playlist finishes or is stopped — can create a lot of notifications when Remote Falcon is active.</td>
         </tr>
         <?php if (rfIsAvailable()): ?>
         <tr class="tg-events-group-header"><td colspan="3">Remote Falcon</td></tr>
@@ -788,8 +791,8 @@ if (file_exists($_tgInfoFile)) {
     <?php $tgTemplateRow('msg_playlist_start', 'Playlist Started',                 $cfg['msg_playlist_start'], '{"playlist":"Holiday_Show"}') ?>
     <?php $tgTemplateRow('msg_playlist_end',   'Playlist Ended',                   $cfg['msg_playlist_end'],   '{"playlist":"Holiday_Show"}') ?>
     <?php $tgTemplateRow('msg_sequence_start', 'Sequence Started',                 $cfg['msg_sequence_start'], '{"sequence":"Jingle_Bells.fseq","title":"Jingle Bells","artist":"Mannheim Steamroller","album":"Christmas","length":"3:45"}') ?>
-    <?php $tgTemplateRow('msg_lead_in',        'Show Intro (Lead-In) Started',     $cfg['msg_lead_in'],        '{"playlist":"Holiday_Show"}') ?>
-    <?php $tgTemplateRow('msg_lead_out',       'Show Wrap-Up (Lead-Out) Started',  $cfg['msg_lead_out'],       '{"playlist":"Holiday_Show"}') ?>
+    <?php $tgTemplateRow('msg_lead_in',        'Playlist Intro',                   $cfg['msg_lead_in'],        '{"playlist":"Holiday_Show"}') ?>
+    <?php $tgTemplateRow('msg_lead_out',       'Playlist Wrap-Up',                 $cfg['msg_lead_out'],       '{"playlist":"Holiday_Show"}') ?>
     <?php if (rfIsAvailable()): ?>
     <?php $tgTemplateRow('msg_rf_request',     'Viewer Request Playing',           $cfg['msg_rf_request'],     '{"title":"Jingle Bells","artist":"Mannheim Steamroller"}') ?>
     <?php endif; ?>
