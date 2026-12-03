@@ -695,12 +695,12 @@ if (file_exists($_tgInfoFile)) {
             <td>When a playlist's Lead-Out section begins</td>
         </tr>
         <tr>
-            <td>Playlist Started</td>
+            <td>Playlist Started ⚠️</td>
             <td><input type="checkbox" name="notify_playlist_start" <?= chk($cfg['notify_playlist_start']) ?>></td>
             <td>When any playlist begins playing — can create a lot of notifications when Remote Falcon is active.</td>
         </tr>
         <tr>
-            <td>Playlist Ended</td>
+            <td>Playlist Ended ⚠️</td>
             <td><input type="checkbox" name="notify_playlist_end" <?= chk($cfg['notify_playlist_end']) ?>></td>
             <td>When a playlist finishes or is stopped — can create a lot of notifications when Remote Falcon is active.</td>
         </tr>
