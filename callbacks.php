@@ -211,6 +211,15 @@ function rfGetViewerRequest($sequence) {
         }
     }
 
+    if ($bestTitle === null) {
+        return null;
+    }
+    // Only return if the RF-queued title matches the sequence now playing.
+    // A stale RF entry from the previous song must not fire for the next one.
+    $seqBase = pathinfo($sequence, PATHINFO_FILENAME);
+    if (strcasecmp($bestTitle, $seqBase) !== 0) {
+        return null;
+    }
     return $bestTitle;
 }
 
@@ -250,12 +259,20 @@ if ($type === 'media') {
         if ($cfg['notify_rf_request'] === '1') {
             $rfTitle = rfGetViewerRequest($sequence);
             if ($rfTitle !== null) {
-                $rfArtist = $artist;
-                $msg = telegramApplyVars($cfg['msg_rf_request'], [
-                    'title'  => $rfTitle,
-                    'artist' => $rfArtist,
-                ]);
-                telegramSend($cfg, $msg, 'rf_request', true);
+                // FPP sometimes fires the media callback twice for the same
+                // sequence. Skip if we already sent rf_request for it recently.
+                $_rfSentFile = '/tmp/fpp-telegram-rf-last-sent';
+                $_rfSent     = @file_get_contents($_rfSentFile);
+                list($_rfLastSeq, $_rfLastTime) = $_rfSent ? explode('|', $_rfSent, 2) : ['', 0];
+                if ($sequence !== $_rfLastSeq || time() - (int)$_rfLastTime > 60) {
+                    @file_put_contents($_rfSentFile, $sequence . '|' . time());
+                    $rfArtist = $artist;
+                    $msg = telegramApplyVars($cfg['msg_rf_request'], [
+                        'title'  => $rfTitle,
+                        'artist' => $rfArtist,
+                    ]);
+                    telegramSend($cfg, $msg, 'rf_request', true);
+                }
             }
         }
     }
