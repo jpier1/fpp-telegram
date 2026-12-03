@@ -126,10 +126,28 @@ if ($type === 'media') {
     $action   = strtolower($payload['Action']   ?? $payload['action']   ?? '');
     $sequence = basename($payload['Sequence'] ?? $payload['Filename'] ?? $payload['filename'] ?? 'Unknown');
 
+    // Extract ID3 tag fields. Title falls back to filename when the tag is absent
+    // so templates using %TITLE% always get a readable value.
+    $title  = trim($payload['title']   ?? $payload['Title']   ?? '');
+    $artist = trim($payload['artist']  ?? $payload['Artist']  ?? '');
+    $album  = trim($payload['album']   ?? $payload['Album']   ?? '');
+    $mins   = (int)($payload['minutes'] ?? $payload['Minutes'] ?? 0);
+    $secs   = (int)($payload['seconds'] ?? $payload['Seconds'] ?? 0);
+    $length = sprintf('%d:%02d', $mins, $secs);
+    if ($title === '') {
+        $title = $sequence;
+    }
+
     // FPP 9.x fires the media callback on sequence start with no Action field.
     // Also handle an explicit 'start' action for older FPP versions.
     if (($action === '' || $action === 'start') && $cfg['notify_sequence_start'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_sequence_start'], ['sequence' => $sequence]);
+        $msg = telegramApplyVars($cfg['msg_sequence_start'], [
+            'sequence' => $sequence,
+            'title'    => $title,
+            'artist'   => $artist,
+            'album'    => $album,
+            'length'   => $length,
+        ]);
         telegramSend($cfg, $msg, 'sequence_start', true);
     }
 
