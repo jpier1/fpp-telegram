@@ -539,6 +539,9 @@ if (file_exists($_tgInfoFile)) {
     <?php if ($cfg['notify_playlist_start'] === '1'): ?><input type="hidden" name="notify_playlist_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_playlist_end']   === '1'): ?><input type="hidden" name="notify_playlist_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_sequence_start'] === '1'): ?><input type="hidden" name="notify_sequence_start" value="1"><?php endif; ?>
+    <?php if ($cfg['notify_lead_in']        === '1'): ?><input type="hidden" name="notify_lead_in"        value="1"><?php endif; ?>
+    <?php if ($cfg['notify_lead_out']       === '1'): ?><input type="hidden" name="notify_lead_out"       value="1"><?php endif; ?>
+    <?php if ($cfg['notify_rf_request']     === '1'): ?><input type="hidden" name="notify_rf_request"     value="1"><?php endif; ?>
     <?php if ($cfg['disable_web_preview']   === '1'): ?><input type="hidden" name="disable_web_preview"   value="1"><?php endif; ?>
     <?php if ($cfg['debug_logging']         === '1'): ?><input type="hidden" name="debug_logging"         value="1"><?php endif; ?>
     <input type="hidden" name="proxy_url"          value="<?= esc($cfg['proxy_url']) ?>">
@@ -547,6 +550,9 @@ if (file_exists($_tgInfoFile)) {
     <input type="hidden" name="msg_playlist_start" value="<?= esc($cfg['msg_playlist_start']) ?>">
     <input type="hidden" name="msg_playlist_end"   value="<?= esc($cfg['msg_playlist_end']) ?>">
     <input type="hidden" name="msg_sequence_start" value="<?= esc($cfg['msg_sequence_start']) ?>">
+    <input type="hidden" name="msg_lead_in"        value="<?= esc($cfg['msg_lead_in']) ?>">
+    <input type="hidden" name="msg_lead_out"       value="<?= esc($cfg['msg_lead_out']) ?>">
+    <input type="hidden" name="msg_rf_request"     value="<?= esc($cfg['msg_rf_request']) ?>">
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
     <input type="hidden" name="msg_notifications_disabled" value="<?= esc($cfg['msg_notifications_disabled']) ?>">
     <input type="hidden" name="notifications_enabled"      value="<?= esc($cfg['notifications_enabled']) ?>">
@@ -809,11 +815,17 @@ if (file_exists($_tgInfoFile)) {
     <input type="hidden" name="msg_sequence_start"     value="<?= esc($cfg['msg_sequence_start']) ?>">
     <input type="hidden" name="msg_fpp_start"          value="<?= esc($cfg['msg_fpp_start']) ?>">
     <input type="hidden" name="msg_fpp_stop"           value="<?= esc($cfg['msg_fpp_stop']) ?>">
+    <input type="hidden" name="msg_lead_in"            value="<?= esc($cfg['msg_lead_in']) ?>">
+    <input type="hidden" name="msg_lead_out"           value="<?= esc($cfg['msg_lead_out']) ?>">
+    <input type="hidden" name="msg_rf_request"         value="<?= esc($cfg['msg_rf_request']) ?>">
     <?php if ($cfg['notify_playlist_start'] === '1'): ?><input type="hidden" name="notify_playlist_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_playlist_end']   === '1'): ?><input type="hidden" name="notify_playlist_end"   value="1"><?php endif; ?>
     <?php if ($cfg['notify_sequence_start'] === '1'): ?><input type="hidden" name="notify_sequence_start" value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_start']      === '1'): ?><input type="hidden" name="notify_fpp_start"      value="1"><?php endif; ?>
     <?php if ($cfg['notify_fpp_stop']       === '1'): ?><input type="hidden" name="notify_fpp_stop"       value="1"><?php endif; ?>
+    <?php if ($cfg['notify_lead_in']        === '1'): ?><input type="hidden" name="notify_lead_in"        value="1"><?php endif; ?>
+    <?php if ($cfg['notify_lead_out']       === '1'): ?><input type="hidden" name="notify_lead_out"       value="1"><?php endif; ?>
+    <?php if ($cfg['notify_rf_request']     === '1'): ?><input type="hidden" name="notify_rf_request"     value="1"><?php endif; ?>
     <input type="hidden" name="msg_notifications_enabled"  value="<?= esc($cfg['msg_notifications_enabled']) ?>">
     <input type="hidden" name="msg_notifications_disabled" value="<?= esc($cfg['msg_notifications_disabled']) ?>">
     <input type="hidden" name="notifications_enabled"      value="<?= esc($cfg['notifications_enabled']) ?>">

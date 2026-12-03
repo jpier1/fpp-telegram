@@ -156,7 +156,10 @@ function rfGetViewerRequest($sequence) {
     if (!$handle) {
         return null;
     }
-    @fseek($handle, -32768, SEEK_END);
+    // fseek to 32 KB before EOF; fall back to start of file if log is smaller.
+    if (@fseek($handle, -32768, SEEK_END) !== 0) {
+        @fseek($handle, 0);
+    }
     $tail = @fread($handle, 32768);
     @fclose($handle);
 
@@ -165,12 +168,11 @@ function rfGetViewerRequest($sequence) {
     }
 
     // Each RF log line: [YYYY-MM-DD HH:MM:SS] ... Queuing requested sequence TITLE at index N
-    $seqBase  = pathinfo($sequence, PATHINFO_FILENAME); // strip .fseq for comparison
-    $bestTime = 0;
+    $bestTime  = 0;
     $bestTitle = null;
 
     foreach (explode("\n", $tail) as $line) {
-        if (!str_contains($line, 'Queuing requested sequence')) {
+        if (strpos($line, 'Queuing requested sequence') === false) {
             continue;
         }
         // Extract timestamp
@@ -232,7 +234,7 @@ if ($type === 'media') {
         if ($cfg['notify_rf_request'] === '1') {
             $rfTitle = rfGetViewerRequest($sequence);
             if ($rfTitle !== null) {
-                $rfArtist = ($artist !== $sequence) ? $artist : '';
+                $rfArtist = $artist;
                 $msg = telegramApplyVars($cfg['msg_rf_request'], [
                     'title'  => $rfTitle,
                     'artist' => $rfArtist,
