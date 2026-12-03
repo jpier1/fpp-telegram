@@ -98,6 +98,21 @@ function loadTelegramConfig() {
 }
 
 //-----------------------------------------------------------------------------
+// Remote Falcon detection
+
+define('RF_PLUGIN_DIR', '/home/fpp/media/plugins/remote-falcon');
+define('RF_LOG_FILE',   '/home/fpp/media/logs/plugin-remote-falcon.log');
+
+/**
+ * Return true if the Remote Falcon plugin appears to be installed and active.
+ * Checks for the plugin directory and a readable log file. All RF-dependent
+ * code paths must gate on this so the plugin degrades cleanly when RF is absent.
+ */
+function rfIsAvailable() {
+    return is_dir(RF_PLUGIN_DIR) && is_readable(RF_LOG_FILE);
+}
+
+//-----------------------------------------------------------------------------
 // Variable substitution
 
 /**
