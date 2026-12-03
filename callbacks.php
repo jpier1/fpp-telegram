@@ -137,6 +137,66 @@ if ($type === 'playlist') {
 }
 
 //-----------------------------------------------------------------------------
+// RF viewer request check
+// Called from the media callback when a sequence starts.
+// Scans the last 30 seconds of the RF log for a viewer request matching
+// the sequence that just began. The 30-second window covers the typical
+// 4-8 second gap between the RF log entry and the FPP media callback.
+function rfGetViewerRequest($sequence) {
+    if (!rfIsAvailable()) {
+        return null;
+    }
+
+    $logFile   = RF_LOG_FILE;
+    $threshold = time() - 30;
+
+    // Read the tail of the RF log — viewer requests are small entries
+    // so the last 32 KB is more than enough for a 30-second window.
+    $handle = @fopen($logFile, 'r');
+    if (!$handle) {
+        return null;
+    }
+    @fseek($handle, -32768, SEEK_END);
+    $tail = @fread($handle, 32768);
+    @fclose($handle);
+
+    if ($tail === false || $tail === '') {
+        return null;
+    }
+
+    // Each RF log line: [YYYY-MM-DD HH:MM:SS] ... Queuing requested sequence TITLE at index N
+    $seqBase  = pathinfo($sequence, PATHINFO_FILENAME); // strip .fseq for comparison
+    $bestTime = 0;
+    $bestTitle = null;
+
+    foreach (explode("\n", $tail) as $line) {
+        if (!str_contains($line, 'Queuing requested sequence')) {
+            continue;
+        }
+        // Extract timestamp
+        if (!preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]/', $line, $tm)) {
+            continue;
+        }
+        $lineTime = strtotime($tm[1]);
+        if ($lineTime < $threshold) {
+            continue;
+        }
+        // Extract song title: "Queuing requested sequence TITLE at index N"
+        if (!preg_match('/Queuing requested sequence (.+?) at index \d+/i', $line, $m)) {
+            continue;
+        }
+        $title = trim($m[1]);
+        // Prefer the most recent matching entry within the window
+        if ($lineTime >= $bestTime) {
+            $bestTime  = $lineTime;
+            $bestTitle = $title;
+        }
+    }
+
+    return $bestTitle;
+}
+
+//-----------------------------------------------------------------------------
 // MEDIA / SEQUENCE events
 // FPP passes: Action (start|stop), Filename, etc.
 if ($type === 'media') {
@@ -157,15 +217,29 @@ if ($type === 'media') {
 
     // FPP 9.x fires the media callback on sequence start with no Action field.
     // Also handle an explicit 'start' action for older FPP versions.
-    if (($action === '' || $action === 'start') && $cfg['notify_sequence_start'] === '1') {
-        $msg = telegramApplyVars($cfg['msg_sequence_start'], [
-            'sequence' => $sequence,
-            'title'    => $title,
-            'artist'   => $artist,
-            'album'    => $album,
-            'length'   => $length,
-        ]);
-        telegramSend($cfg, $msg, 'sequence_start', true);
+    if ($action === '' || $action === 'start') {
+        if ($cfg['notify_sequence_start'] === '1') {
+            $msg = telegramApplyVars($cfg['msg_sequence_start'], [
+                'sequence' => $sequence,
+                'title'    => $title,
+                'artist'   => $artist,
+                'album'    => $album,
+                'length'   => $length,
+            ]);
+            telegramSend($cfg, $msg, 'sequence_start', true);
+        }
+
+        if ($cfg['notify_rf_request'] === '1') {
+            $rfTitle = rfGetViewerRequest($sequence);
+            if ($rfTitle !== null) {
+                $rfArtist = ($artist !== $sequence) ? $artist : '';
+                $msg = telegramApplyVars($cfg['msg_rf_request'], [
+                    'title'  => $rfTitle,
+                    'artist' => $rfArtist,
+                ]);
+                telegramSend($cfg, $msg, 'rf_request', true);
+            }
+        }
     }
 
 }
