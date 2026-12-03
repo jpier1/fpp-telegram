@@ -239,11 +239,11 @@ function TelegramToggleNotifications() {
 
 function TelegramResetMessages() {
     var defaults = {
-        'msg_playlist_start':         '▶️ FPP: Playlist "%PLAYLIST%" started.',
-        'msg_playlist_end':           '🏁 FPP: Playlist "%PLAYLIST%" ended.',
-        'msg_sequence_start':         '🎶 FPP: Sequence "%SEQUENCE%" started.',
-        'msg_fpp_start':              '✅ FPP: Falcon Player started.',
-        'msg_fpp_stop':               '🛑 FPP: Falcon Player stopped.',
+        'msg_playlist_start':         "▶️ <b>Playlist Started</b>\n%PLAYLIST% has started",
+        'msg_playlist_end':           "🏁 <b>Playlist Ended</b>\n%PLAYLIST% has ended",
+        'msg_sequence_start':         "🎶 <b>Sequence Started</b>\n%SEQUENCE% (%LENGTH%) now playing",
+        'msg_fpp_start':              '✅ Falcon Player started',
+        'msg_fpp_stop':               '🛑 Falcon Player stopped',
         'msg_notifications_enabled':  '🚀 FPP Telegram notifications have been ENABLED.',
         'msg_notifications_disabled': '⛔ FPP Telegram notifications have been DISABLED.'
     };
