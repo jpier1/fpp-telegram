@@ -107,6 +107,23 @@ if ($type === 'playlist') {
         @file_put_contents($_nameFile, $playlist);
     }
 
+    if ($action === 'playing') {
+        $section = $payload['Section'] ?? $payload['section'] ?? '';
+        $item    = (int)($payload['Item'] ?? $payload['item'] ?? -1);
+
+        // Lead-In fires on the first item of the LeadIn section only.
+        if ($section === 'LeadIn' && $item === 0 && $cfg['notify_lead_in'] === '1') {
+            $msg = telegramApplyVars($cfg['msg_lead_in'], ['playlist' => $playlist]);
+            telegramSend($cfg, $msg, 'lead_in', true);
+        }
+
+        // Lead-Out fires on the first item of the LeadOut section only.
+        if ($section === 'LeadOut' && $item === 0 && $cfg['notify_lead_out'] === '1') {
+            $msg = telegramApplyVars($cfg['msg_lead_out'], ['playlist' => $playlist]);
+            telegramSend($cfg, $msg, 'lead_out', true);
+        }
+    }
+
     if ($action === 'stop' || $action === 'stopping') {
         if ($playlist === '') {
             $playlist = @file_get_contents($_nameFile) ?: 'Unknown';

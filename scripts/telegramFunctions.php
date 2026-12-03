@@ -70,6 +70,10 @@ function loadTelegramConfig() {
         'msg_sequence_start'     => "🎶 <b>Sequence Started</b>\n%SEQUENCE% (%LENGTH%) now playing",
         'msg_fpp_start'          => '✅ Falcon Player started',
         'msg_fpp_stop'           => '🛑 Falcon Player stopped',
+        'notify_lead_in'         => '0',
+        'notify_lead_out'        => '0',
+        'msg_lead_in'            => "🎬 <b>Show Intro Starting</b>\n%PLAYLIST% started",
+        'msg_lead_out'           => "🏁 <b>Show Wrapping Up</b>\n%PLAYLIST% ending",
         'notifications_enabled'  => '1',
         'debug_logging'          => '0',
         'proxy_url'              => '',
@@ -86,6 +90,7 @@ function loadTelegramConfig() {
             foreach (['msg_fpp_start','msg_fpp_stop',
                       'msg_playlist_start','msg_playlist_end',
                       'msg_sequence_start',
+                      'msg_lead_in','msg_lead_out',
                       'msg_notifications_enabled','msg_notifications_disabled'] as $key) {
                 if (isset($merged[$key]) && trim($merged[$key]) === '') {
                     $merged[$key] = $defaults[$key];
