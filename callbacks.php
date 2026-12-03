@@ -101,6 +101,12 @@ if ($type === 'playlist') {
         }
     }
 
+    // Keep the name file current during playback so a stop after an RF playlist
+    // swap still has the correct name even if no new start callback fired.
+    if ($action === 'playing' && $playlist !== '') {
+        @file_put_contents($_nameFile, $playlist);
+    }
+
     if ($action === 'stop' || $action === 'stopping') {
         if ($playlist === '') {
             $playlist = @file_get_contents($_nameFile) ?: 'Unknown';
