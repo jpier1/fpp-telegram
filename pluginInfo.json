@@ -8,6 +8,33 @@
   "srcURL": "https://github.com/jpier1/fpp-telegram.git",
   "bugURL": "https://github.com/jpier1/fpp-telegram/issues",
   "allowUpdates": 1,
+  "privacy": {
+    "summary": "Sends notification messages about your show to your own Telegram bot and chat. Nothing is sent until you enter a bot token and chat ID.",
+    "sends": [
+      {
+        "to": "api.telegram.org",
+        "what": "your bot token and chat ID, and the text of each notification (which can include the playlist or sequence name, playback status, this FPP's hostname and the date and time)",
+        "why": "so Telegram can deliver the notification to your chat",
+        "alwaysOn": false
+      }
+    ],
+    "collects": [
+      {
+        "what": "a log of each notification sent, skipped or failed (and, with Debug Logging on, the raw FPP event data)",
+        "about": "operator",
+        "keptDays": null,
+        "canDelete": true,
+        "where": "/home/fpp/media/logs/fpp-telegram.log (capped at 512 KB)"
+      },
+      {
+        "what": "your bot token, chat ID, message templates and notification settings",
+        "about": "operator",
+        "keptDays": null,
+        "canDelete": true,
+        "where": "/home/fpp/media/config/plugin.fpp-telegram.json"
+      }
+    ]
+  },
   "pluginVersion": "1.4.8",
   "versions": [
     {
