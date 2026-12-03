@@ -258,6 +258,17 @@ if ($type === 'media') {
 
         if ($cfg['notify_rf_request'] === '1') {
             $rfTitle = rfGetViewerRequest($sequence);
+            if ($rfTitle !== null && $cfg['rf_psa_patterns'] !== '') {
+                // Suppress notifications for RF-managed PSAs. The RF log uses
+                // the same format for PSAs and viewer requests, so we filter
+                // by user-configured keywords (e.g. "Bumper").
+                foreach (array_filter(array_map('trim', explode(',', $cfg['rf_psa_patterns']))) as $pat) {
+                    if ($pat !== '' && stripos($rfTitle, $pat) !== false) {
+                        $rfTitle = null;
+                        break;
+                    }
+                }
+            }
             if ($rfTitle !== null) {
                 // FPP sometimes fires the media callback twice for the same
                 // sequence. Skip if we already sent rf_request for it recently.
