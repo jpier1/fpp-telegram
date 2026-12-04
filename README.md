@@ -4,7 +4,7 @@
 
 Send Telegram messages when FPP playlist and media events occur. Configure a Telegram Bot to receive real-time notifications when shows start, sequences play, or FPP itself starts and stops.
 
-![Version](https://img.shields.io/badge/version-1.4.8-blue)
+![Version](https://img.shields.io/badge/version-1.4.9-blue)
 ![FPP](https://img.shields.io/badge/FPP-6.0%2B-green)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -12,7 +12,7 @@ Send Telegram messages when FPP playlist and media events occur. Configure a Tel
 
 ## Features
 
-- **Automatic event notifications** — FPP Startup/Shutdown, Playlist Start/End, Sequence/Media Start/End
+- **Automatic event notifications** — FPP Startup/Shutdown, Playlist Start/End, Sequence/Media Start/End, Playlist Lead In/Lead Out, Viewer Requests (Remote Falcon)
 - **Customizable message templates** with live variable substitution (`%PLAYLIST%`, `%SEQUENCE%`, `%HOSTNAME%`, `%DATETIME%`, `%STATUS%`)
 - **HTML formatting** support with auto-escaped variable values
 - **FPP Commands** — trigger messages or toggle notifications at any step in a playlist
@@ -89,6 +89,9 @@ For a **group or channel**: add the bot to the group, send a message there, then
 | Playlist Ended | When a playlist finishes or is stopped |
 | Sequence Started | When a sequence or media file begins |
 | Sequence Ended | When a sequence or media file finishes |
+| Playlist Lead In | When the Lead In section first becomes active |
+| Playlist Lead Out | When the Lead Out section first becomes active |
+| Viewer Request | When a viewer-requested sequence begins playing (requires Remote Falcon plugin) |
 
 Events use FPP's built-in callback system:
 - **`callbacks.php`** — auto-discovered by FPP for playlist and media events
@@ -109,7 +112,7 @@ Customize the text sent for each event. Variables are substituted at send time:
 | `%SEQUENCE%` | Sequence or media filename |
 | `%STATUS%` | Current FPP playback status |
 | `%HOSTNAME%` | Hostname of this FPP device |
-| `%DATETIME%` | Current date and time (`YYYY-MM-DD HH:MM:SS`) |
+| `%DATETIME%` | Current date and time (e.g. `Dec 4, 2026 5:05 PM`) |
 
 **Example:** `🎄 Show started on %HOSTNAME%: %PLAYLIST% — %DATETIME%`
 
@@ -154,7 +157,7 @@ curl -X POST http://fpp.local/api/plugin/fpp-telegram/send \
 
 ## Logging
 
-Every action is logged to `/home/fpp/media/logs/fpp-telegram.log`. This file is visible in the FPP UI under **Status → Logs**.
+Every action is logged to `/home/fpp/media/logs/fpp-telegram.log`.
 
 Log entries include a timestamp, severity level, and source label:
 ```
@@ -173,8 +176,8 @@ The log is automatically capped at 512 KB — oldest entries are discarded when 
 
 User settings are stored at `/home/fpp/media/config/plugin.fpp-telegram.json` — **outside the plugin directory** — so they survive plugin updates. Settings are only removed when the plugin is uninstalled.
 
-All 18 settings persist across updates:
-Bot Token, Chat ID, all six notification toggles, all six message templates, message format, link preview, proxy URL, and FPP Command enable.
+All 24 settings persist across updates:
+Bot Token, Chat ID, all eight notification toggles, all eight message templates, master on/off switch, debug logging, link preview, proxy URL, and FPP Command enable.
 
 ---
 
