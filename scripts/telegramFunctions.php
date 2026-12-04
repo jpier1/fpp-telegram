@@ -4,6 +4,11 @@
  * Included by all TelegramXxx.php command scripts and plugin_setup.php.
  */
 
+// Use the system timezone so log timestamps and %DATETIME% match the
+// timezone the user has configured in FPP rather than PHP's UTC default.
+$_tgTz = @file_get_contents('/etc/timezone');
+if ($_tgTz) date_default_timezone_set(trim($_tgTz));
+
 //-----------------------------------------------------------------------------
 // Logging
 
@@ -65,11 +70,17 @@ function loadTelegramConfig() {
         'notify_sequence_start'  => '0',
         'notify_fpp_start'       => '0',
         'notify_fpp_stop'        => '0',
-        'msg_playlist_start'     => '▶️ FPP: Playlist "%PLAYLIST%" started.',
-        'msg_playlist_end'       => '🏁 FPP: Playlist "%PLAYLIST%" ended.',
-        'msg_sequence_start'     => '🎶 FPP: Sequence "%SEQUENCE%" started.',
-        'msg_fpp_start'          => '✅ FPP: Falcon Player started.',
-        'msg_fpp_stop'           => '🛑 FPP: Falcon Player stopped.',
+        'msg_playlist_start'     => "▶️ <b>Playlist Started</b>\n%PLAYLIST% has started",
+        'msg_playlist_end'       => "🏁 <b>Playlist Ended</b>\n%PLAYLIST% has ended",
+        'msg_sequence_start'     => "🎶 <b>Sequence Started</b>\n%SEQUENCE% (%LENGTH%) now playing",
+        'msg_fpp_start'          => '✅ Falcon Player started',
+        'msg_fpp_stop'           => '🛑 Falcon Player stopped',
+        'notify_lead_in'         => '0',
+        'notify_lead_out'        => '0',
+        'notify_rf_request'      => '0',
+        'msg_lead_in'            => "🎬 <b>Show Intro Starting</b>\n%PLAYLIST% started",
+        'msg_lead_out'           => "🏁 <b>Show Wrapping Up</b>\n%PLAYLIST% ending",
+        'msg_rf_request'         => "🕺 <b>New viewer request!</b>\n%TITLE% - %ARTIST%",
         'notifications_enabled'  => '1',
         'debug_logging'          => '0',
         'proxy_url'              => '',
@@ -86,6 +97,7 @@ function loadTelegramConfig() {
             foreach (['msg_fpp_start','msg_fpp_stop',
                       'msg_playlist_start','msg_playlist_end',
                       'msg_sequence_start',
+                      'msg_lead_in','msg_lead_out','msg_rf_request',
                       'msg_notifications_enabled','msg_notifications_disabled'] as $key) {
                 if (isset($merged[$key]) && trim($merged[$key]) === '') {
                     $merged[$key] = $defaults[$key];
@@ -95,6 +107,21 @@ function loadTelegramConfig() {
         }
     }
     return $defaults;
+}
+
+//-----------------------------------------------------------------------------
+// Remote Falcon detection
+
+define('RF_PLUGIN_DIR', '/home/fpp/media/plugins/remote-falcon');
+define('RF_LOG_FILE',   '/home/fpp/media/logs/plugin-remote-falcon.log');
+
+/**
+ * Return true if the Remote Falcon plugin appears to be installed and active.
+ * Checks for the plugin directory and a readable log file. All RF-dependent
+ * code paths must gate on this so the plugin degrades cleanly when RF is absent.
+ */
+function rfIsAvailable() {
+    return is_dir(RF_PLUGIN_DIR) && is_readable(RF_LOG_FILE);
 }
 
 //-----------------------------------------------------------------------------
@@ -127,8 +154,8 @@ function telegramApplyVars($template, $vars = array()) {
     foreach ($vars as $key => $value) {
         $message = str_replace('%' . strtoupper($key) . '%', telegramEscapeValue((string)$value), $message);
     }
-    $message = str_replace('%HOSTNAME%', telegramEscapeValue(gethostname()),        $message);
-    $message = str_replace('%DATETIME%', telegramEscapeValue(date('Y-m-d H:i:s')), $message);
+    $message = str_replace('%HOSTNAME%', telegramEscapeValue(gethostname()),       $message);
+    $message = str_replace('%DATETIME%', telegramEscapeValue(date('M j, Y g:i A')), $message);
     return $message;
 }
 

@@ -6,12 +6,36 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.9] - 2026-12-04
+
 ### Added
-- FPP 10 privacy disclosure (`privacy` block in `pluginInfo.json`) describing
-  what the plugin sends to Telegram and what it keeps on the FPP device
-- GitHub Actions CI: PHP and shell syntax checks, `pluginInfo.json`
-  validation, and a version-consistency check across `pluginInfo.json`,
-  the README badge and this changelog
+- **Playlist Lead In / Lead Out notifications** — fires once when the Lead In
+  or Lead Out section first becomes active in a playlist run. Uses flag files
+  to prevent duplicate sends within the same run.
+- **Remote Falcon viewer request notifications** — when a viewer-requested
+  sequence begins playing, a notification is sent with `%TITLE%` and `%ARTIST%`
+  variables. Requires the Remote Falcon plugin. Includes 60-second deduplication
+  to prevent duplicate sends when FPP fires the media callback more than once.
+- Warning tooltip (⚠️) on Playlist Started and Playlist Ended event toggles,
+  noting they can generate a high volume of notifications when Remote Falcon
+  is active.
+
+### Fixed
+- **Lead In / Lead Out never fired** when the section began with FPP command
+  items (which receive `start`/`query_next` callbacks but not `playing`). The
+  check now fires on the first `playing` event in the section.
+- **RF viewer request fired multiple times** per sequence due to FPP issuing
+  the media callback twice and stale RF log entries matching the next song.
+  Fixed by per-sequence deduplication and comparing the RF log title against
+  the sequence filename before sending.
+- **RF log timestamp regex never matched** — the actual format is
+  `YYYY-MM-DD HH:MM:SS AM/PM:`, not the assumed bracketed 24-hour format.
+
+### Changed
+- Default FPP Startup/Shutdown message templates restored to plain emoji text
+  (`✅ Falcon Player started` / `🛑 Falcon Player stopped`).
+- `%DATETIME%` now formats as `M j, Y g:i A` (e.g. `Dec 4, 2026 5:05 PM`)
+  using the system timezone configured in FPP.
 
 ## [1.4.8] - 2026-11-30
 
@@ -280,7 +304,8 @@ First public release. Adds plugin versioning (`pluginVersion` in
 - Apache CSP policy update for `api.telegram.org` in `fpp_install.sh`
 - `.gitattributes` enforcing LF line endings for all shell scripts and PHP files
 
-[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.4.8...HEAD
+[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.4.9...HEAD
+[1.4.9]: https://github.com/jpier1/fpp-telegram/compare/v1.4.8...v1.4.9
 [1.4.8]: https://github.com/jpier1/fpp-telegram/compare/v1.4.7...v1.4.8
 [1.4.7]: https://github.com/jpier1/fpp-telegram/compare/v1.4.6...v1.4.7
 [1.4.6]: https://github.com/jpier1/fpp-telegram/compare/v1.4.5...v1.4.6
