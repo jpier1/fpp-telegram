@@ -6,6 +6,11 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- **Viewer request `%TITLE%` contained "Title - Artist"** when sequence filenames
+  include the artist. `%TITLE%` now uses the ID3 title tag instead of the
+  sequence filename, so `%TITLE%` and `%ARTIST%` are independent.
+
 ## [1.4.9] - 2026-12-04
 
 ### Added

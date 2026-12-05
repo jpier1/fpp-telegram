@@ -266,10 +266,9 @@ if ($type === 'media') {
                 list($_rfLastSeq, $_rfLastTime) = $_rfSent ? explode('|', $_rfSent, 2) : ['', 0];
                 if ($sequence !== $_rfLastSeq || time() - (int)$_rfLastTime > 60) {
                     @file_put_contents($_rfSentFile, $sequence . '|' . time());
-                    $rfArtist = $artist;
                     $msg = telegramApplyVars($cfg['msg_rf_request'], [
-                        'title'  => $rfTitle,
-                        'artist' => $rfArtist,
+                        'title'  => $title,
+                        'artist' => $artist,
                     ]);
                     telegramSend($cfg, $msg, 'rf_request', true);
                 }
