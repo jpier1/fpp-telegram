@@ -6,6 +6,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.10] - 2026-12-05
+
 ### Fixed
 - **Viewer request `%TITLE%` contained "Title - Artist"** when sequence filenames
   include the artist. `%TITLE%` now uses the ID3 title tag instead of the
@@ -309,7 +311,8 @@ First public release. Adds plugin versioning (`pluginVersion` in
 - Apache CSP policy update for `api.telegram.org` in `fpp_install.sh`
 - `.gitattributes` enforcing LF line endings for all shell scripts and PHP files
 
-[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.4.9...HEAD
+[Unreleased]: https://github.com/jpier1/fpp-telegram/compare/v1.4.10...HEAD
+[1.4.10]: https://github.com/jpier1/fpp-telegram/compare/v1.4.9...v1.4.10
 [1.4.9]: https://github.com/jpier1/fpp-telegram/compare/v1.4.8...v1.4.9
 [1.4.8]: https://github.com/jpier1/fpp-telegram/compare/v1.4.7...v1.4.8
 [1.4.7]: https://github.com/jpier1/fpp-telegram/compare/v1.4.6...v1.4.7
